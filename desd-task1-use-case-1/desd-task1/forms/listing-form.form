@@ -1,0 +1,160 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Product listing\nFill in the details of the product you want to sell.",
+      "id": "listing-form_c0"
+    },
+    {
+      "type": "text",
+      "text": "### Problems found - please fix and resubmit\n{{validationMessage}}",
+      "conditional": {
+        "hide": "=validationMessage = null or validationMessage = \"\""
+      },
+      "id": "listing-form_c1"
+    },
+    {
+      "type": "textfield",
+      "label": "Product name",
+      "key": "productName",
+      "validate": {
+        "required": true
+      },
+      "id": "listing-form_c2"
+    },
+    {
+      "type": "textarea",
+      "label": "Description",
+      "key": "description",
+      "validate": {
+        "required": true
+      },
+      "id": "listing-form_c3"
+    },
+    {
+      "type": "select",
+      "label": "Category",
+      "key": "category",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Vegetables",
+          "value": "vegetables"
+        },
+        {
+          "label": "Dairy",
+          "value": "dairy"
+        },
+        {
+          "label": "Bakery goods",
+          "value": "bakery"
+        },
+        {
+          "label": "Preserves",
+          "value": "preserves"
+        },
+        {
+          "label": "Seasonal specialities",
+          "value": "seasonal"
+        }
+      ],
+      "id": "listing-form_c4"
+    },
+    {
+      "type": "number",
+      "label": "Price (GBP)",
+      "key": "price",
+      "validate": {
+        "required": true,
+        "min": 0.01
+      },
+      "decimalDigits": 2,
+      "id": "listing-form_c5"
+    },
+    {
+      "type": "number",
+      "label": "Available quantity",
+      "key": "quantity",
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "id": "listing-form_c6"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Available from",
+      "key": "availabilityStart",
+      "validate": {
+        "required": true
+      },
+      "id": "listing-form_c7"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Available until",
+      "key": "availabilityEnd",
+      "validate": {
+        "required": true
+      },
+      "id": "listing-form_c8"
+    },
+    {
+      "type": "textfield",
+      "label": "Farm origin",
+      "key": "farmOrigin",
+      "validate": {
+        "required": true
+      },
+      "id": "listing-form_c9"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Harvest date",
+      "key": "harvestDate",
+      "id": "listing-form_c10"
+    },
+    {
+      "type": "textfield",
+      "label": "Allergen details",
+      "key": "allergens",
+      "id": "listing-form_c11"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "Best-before date",
+      "key": "bestBefore",
+      "id": "listing-form_c12"
+    },
+    {
+      "type": "checkbox",
+      "label": "This product is certified organic",
+      "key": "organicClaimed",
+      "id": "listing-form_c13"
+    },
+    {
+      "type": "textfield",
+      "label": "Organic certificate number (e.g. ORG-1234)",
+      "key": "certificateNumber",
+      "conditional": {
+        "hide": "=organicClaimed != true"
+      },
+      "id": "listing-form_c14"
+    }
+  ],
+  "type": "default",
+  "id": "listing-form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.5.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.0.0"
+  },
+  "schemaVersion": 11
+}

@@ -1,0 +1,18 @@
+{
+  "name": "desd-task1-food-network",
+  "version": "1.0.0",
+  "description": "Bristol Regional Food Network - Use Case 1 (Producer Product Listing and Inventory Management) on Camunda 8",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "mock-service": "node src/mock-cert-service.js",
+    "workers": "node src/workers.js",
+    "deploy": "node scripts/deploy.js",
+    "start-instance": "node scripts/start-instance.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@camunda8/sdk": "^8.7.0",
+    "dotenv": "^16.4.5"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Manual certificate check\nThe verification service could not be reached after repeated attempts.",
+      "id": "manual-verification-form_c0"
+    },
+    {
+      "type": "text",
+      "text": "**Product:** {{productName}}\n\n**Certificate number:** {{certificateNumber}}",
+      "id": "manual-verification-form_c1"
+    },
+    {
+      "type": "checkbox",
+      "label": "I have checked the certificate - grant the organic badge",
+      "key": "organicVerified",
+      "id": "manual-verification-form_c2"
+    }
+  ],
+  "type": "default",
+  "id": "manual-verification-form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.5.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.0.0"
+  },
+  "schemaVersion": 11
+}

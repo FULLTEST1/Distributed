@@ -1,0 +1,51 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "text": "# Update stock and availability\nEnter the product id and the NEW total quantity in stock.",
+      "id": "stock-update-form_c0"
+    },
+    {
+      "type": "textfield",
+      "label": "Product id (e.g. P-0001)",
+      "key": "productId",
+      "validate": {
+        "required": true
+      },
+      "id": "stock-update-form_c1"
+    },
+    {
+      "type": "number",
+      "label": "New quantity in stock",
+      "key": "quantity",
+      "validate": {
+        "required": true,
+        "min": 0
+      },
+      "id": "stock-update-form_c2"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "New available-from date (optional)",
+      "key": "availabilityStart",
+      "id": "stock-update-form_c3"
+    },
+    {
+      "type": "datetime",
+      "subtype": "date",
+      "dateLabel": "New available-until date (optional)",
+      "key": "availabilityEnd",
+      "id": "stock-update-form_c4"
+    }
+  ],
+  "type": "default",
+  "id": "stock-update-form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.5.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.0.0"
+  },
+  "schemaVersion": 11
+}

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_inventory_update" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.0.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.5.0">
+  <!--
+    PROCESS 2 - Inventory and Availability Update (Use Case 1, part 2)
+    TWO ways to start: (a) the producer submits stock-update-form, (b) another system (later:
+    the Use Case 2 order process) publishes the message "stock-changed" after reducing stock.
+    The rules are drawn as gateways so the MODEL shows the logic:
+      stock = 0                                            -> UNAVAILABLE
+      stock > 0 AND in season AND currently UNAVAILABLE    -> AVAILABLE again
+      otherwise                                            -> no change
+  -->
+  <bpmn:message id="Message_stock" name="stock-changed" />
+
+  <bpmn:process id="inventory_update" name="Inventory and Availability Update" isExecutable="true">
+    <!-- START A: producer form (productId, new quantity, optional new dates). -->
+    <bpmn:startEvent id="start_form" name="Producer updates stock">
+      <bpmn:extensionElements><zeebe:formDefinition formId="stock-update-form" /></bpmn:extensionElements>
+    </bpmn:startEvent>
+    <!-- START B: message start event. Publish message "stock-changed" with variables productId and quantity. -->
+    <bpmn:startEvent id="start_msg" name="Stock changed by an order">
+      <bpmn:messageEventDefinition id="msg_def" messageRef="Message_stock" />
+    </bpmn:startEvent>
+    <!-- Job "update-stock": saves quantity/dates, returns quantity, inSeason, currentStatus for the gateways. -->
+    <bpmn:serviceTask id="update_stock" name="Update stock and availability">
+      <bpmn:extensionElements><zeebe:taskDefinition type="update-stock" retries="3" /></bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw_stock" name="Stock is zero?" default="s_nonzero">
+    </bpmn:exclusiveGateway>
+    <!-- Same job type as "Mark AVAILABLE"; the task header "status" tells the worker which status to set. -->
+    <bpmn:serviceTask id="mark_unavail" name="Mark UNAVAILABLE">
+      <bpmn:extensionElements><zeebe:taskDefinition type="set-product-status" retries="3" /><zeebe:taskHeaders><zeebe:header key="status" value="UNAVAILABLE" /></zeebe:taskHeaders></bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end_unavail" name="Unavailable for new orders">
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="gw_season" name="Back in stock and in season?" default="s_nochange">
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="mark_avail" name="Mark AVAILABLE">
+      <bpmn:extensionElements><zeebe:taskDefinition type="set-product-status" retries="3" /><zeebe:taskHeaders><zeebe:header key="status" value="AVAILABLE" /></zeebe:taskHeaders></bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end_avail" name="Available again">
+    </bpmn:endEvent>
+    <bpmn:endEvent id="end_same" name="No status change">
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="s1" sourceRef="start_form" targetRef="update_stock" />
+    <bpmn:sequenceFlow id="s2" sourceRef="start_msg" targetRef="update_stock" />
+    <bpmn:sequenceFlow id="s3" sourceRef="update_stock" targetRef="gw_stock" />
+    <bpmn:sequenceFlow id="s_zero" sourceRef="gw_stock" targetRef="mark_unavail" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=quantity &lt;= 0</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="s_nonzero" sourceRef="gw_stock" targetRef="gw_season" name="No" />
+    <bpmn:sequenceFlow id="s6" sourceRef="mark_unavail" targetRef="end_unavail" />
+    <bpmn:sequenceFlow id="s_back" sourceRef="gw_season" targetRef="mark_avail" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=inSeason = true and currentStatus = "UNAVAILABLE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="s_nochange" sourceRef="gw_season" targetRef="end_same" name="No" />
+    <bpmn:sequenceFlow id="s9" sourceRef="mark_avail" targetRef="end_avail" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_inventory_update">
+    <bpmndi:BPMNPlane id="Plane_inventory_update" bpmnElement="inventory_update">
+      <bpmndi:BPMNShape id="start_form_di" bpmnElement="start_form">
+        <dc:Bounds x="152" y="132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_msg_di" bpmnElement="start_msg">
+        <dc:Bounds x="152" y="252" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="update_stock_di" bpmnElement="update_stock">
+        <dc:Bounds x="270" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_stock_di" bpmnElement="gw_stock" isMarkerVisible="true">
+        <dc:Bounds x="445" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mark_unavail_di" bpmnElement="mark_unavail">
+        <dc:Bounds x="570" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_unavail_di" bpmnElement="end_unavail">
+        <dc:Bounds x="752" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_season_di" bpmnElement="gw_season" isMarkerVisible="true">
+        <dc:Bounds x="595" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mark_avail_di" bpmnElement="mark_avail">
+        <dc:Bounds x="720" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_avail_di" bpmnElement="end_avail">
+        <dc:Bounds x="902" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_same_di" bpmnElement="end_same">
+        <dc:Bounds x="602" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="s1_di" bpmnElement="s1">
+        <di:waypoint x="188" y="150" />
+        <di:waypoint x="320" y="150" />
+        <di:waypoint x="320" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s2_di" bpmnElement="s2">
+        <di:waypoint x="188" y="270" />
+        <di:waypoint x="320" y="270" />
+        <di:waypoint x="320" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s3_di" bpmnElement="s3">
+        <di:waypoint x="370" y="210" />
+        <di:waypoint x="445" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s_zero_di" bpmnElement="s_zero">
+        <di:waypoint x="470" y="185" />
+        <di:waypoint x="470" y="100" />
+        <di:waypoint x="570" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s_nonzero_di" bpmnElement="s_nonzero">
+        <di:waypoint x="495" y="210" />
+        <di:waypoint x="595" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s6_di" bpmnElement="s6">
+        <di:waypoint x="670" y="100" />
+        <di:waypoint x="752" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s_back_di" bpmnElement="s_back">
+        <di:waypoint x="645" y="210" />
+        <di:waypoint x="720" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s_nochange_di" bpmnElement="s_nochange">
+        <di:waypoint x="620" y="235" />
+        <di:waypoint x="620" y="302" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="s9_di" bpmnElement="s9">
+        <di:waypoint x="820" y="210" />
+        <di:waypoint x="902" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
